@@ -1,0 +1,36 @@
+@import "tailwindcss" source("../");
+:root {
+  --paper: #fffaf2;
+  --ink: #302018;
+  --muted: #75665a;
+  --accent: #a8471b;
+  --line: #e6ddcf;
+  --gold: #ffbd72;
+  --serif: "Fraunces Variable", Georgia, serif;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "DM Sans Variable", sans-serif;
+}
+h1,
+h2,
+h3,
+.serif {
+  font-family: var(--serif);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 3px solid #d27934;
+  outline-offset: 4px;
+}
