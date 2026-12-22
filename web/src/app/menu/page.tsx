@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import {Store} from "@/features/store"
 export default async function MenuPage({
   searchParams,

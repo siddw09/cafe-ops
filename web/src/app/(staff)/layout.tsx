@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import { protect } from "@/server/access";
 import { settings } from "@/server/catalogue";
 import { StaffNav } from "@/features/staff";
