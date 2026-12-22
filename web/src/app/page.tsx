@@ -5,7 +5,6 @@ import { getTable } from "@/server/access";
 import { catalogue, settings } from "@/server/catalogue";
 import { schedule, maps, today, clock, days } from "@/lib/model";
 import { Header, Hero, Card, Logo } from "@/features/storefront";
-import "./store.css";
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const site = await settings();

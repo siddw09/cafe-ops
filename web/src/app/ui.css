@@ -1,0 +1,243 @@
+@import "./store.css";
+.row,
+.stepper,
+.tools,
+.tags,
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.row {
+  justify-content: space-between;
+}
+.tools,
+.tags {
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.stack {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  min-width: 0;
+}
+.frame {
+  padding: 48px 0 100px;
+}
+.frame h1,
+.desk h1 {
+  font-size: clamp(36px, 4.5vw, 60px);
+}
+.frame h2,
+.panel h2,
+dialog h2,
+.desk h2 {
+  font-size: clamp(25px, 2vw, 36px);
+  font-weight: 500;
+}
+.panel,
+dialog {
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  background: #fffdf9;
+  padding: clamp(16px, 2vw, 28px);
+  min-width: 0;
+}
+dialog {
+  margin: auto;
+  max-height: 90dvh;
+  width: min(92vw, 540px);
+  padding: 0;
+  color: inherit;
+}
+dialog > .stack {
+  padding: 24px;
+}
+dialog::backdrop {
+  background: #23150e88;
+  backdrop-filter: blur(4px);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.circle,
+.stepper button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+.circle,
+.stepper button:hover {
+  background: #f5ece1;
+}
+.stepper {
+  width: fit-content;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  font-weight: 600;
+}
+.chip,
+.field,
+input:not([type="checkbox"], [type="radio"]),
+select,
+textarea {
+  padding: 11px 15px;
+  border: 1px solid #d9cbbb;
+  background: #fffefb;
+  border-radius: 11px;
+  color: var(--ink);
+  max-width: 100%;
+}
+.chip {
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.35;
+  border-radius: 26px;
+  justify-content: center;
+  gap: 8px;
+}
+.chip:hover,
+.circle:hover {
+  border-color: var(--accent);
+  background: #f8ebdc;
+}
+.chip[aria-pressed="true"],
+.chip.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+label,
+legend {
+  font-size: 14px;
+  font-weight: 600;
+}
+label > input:not([type="radio"], [type="checkbox"]),
+label > textarea,
+label > select {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 400;
+  margin-top: 6px;
+}
+textarea {
+  resize: vertical;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+}
+.muted,
+small {
+  color: var(--muted);
+  font-size: 14px;
+}
+.warn,
+.note,
+.hint {
+  padding: 12px 16px;
+  background: #f8eada;
+  border-radius: 10px;
+  color: #824015;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.warn {
+  color: #922b17;
+  background: #ffe6da;
+}
+.note {
+  padding: 8px;
+  margin-top: 5px;
+  font-weight: 650;
+}
+.line {
+  padding-block: 11px;
+  border-block-start: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.subtle {
+  font-size: 14px;
+  text-decoration: underline;
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.picker-photo {
+  height: 200px;
+  object-fit: cover;
+  width: 100%;
+  border-radius: 13px;
+}
+.bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  margin: 28px auto 0;
+  border-radius: 40px;
+  width: fit-content;
+  box-shadow: 0 7px 26px #33150026;
+}
+.bar .pill {
+  gap: 25px;
+  padding: 17px 26px;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 25px;
+  padding: 0 14px;
+}
+.search input[type="search"] {
+  background: none;
+  border: 0;
+  padding: 10px 0;
+}
+.narrow {
+  width: min(92%, 680px);
+  margin: auto;
+}
+.menu-heading {
+  margin-bottom: 14px;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+@media (max-width: 650px) {
+  .frame {
+    padding-top: 26px;
+  }
+  .search,
+  .search input[type="search"] {
+    width: 100%;
+  }
+  .chip {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+  .row {
+    gap: 8px;
+  }
+  .stepper {
+    gap: 5px;
+  }
+  .frame .pill {
+    font-size: 14px;
+    gap: 7px;
+    padding: 13px 16px;
+  }
+}
