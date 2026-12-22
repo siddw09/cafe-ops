@@ -120,3 +120,8 @@
     margin-bottom: 20px;
   }
 }
+@media print{
+ .staff-head,.desk .stack:has(>.print-grid)>:not(.print-grid),.print-grid a,.print-grid .tools,.disabled-card{display:none}
+ .print-grid{grid-template-columns:repeat(2,1fr)}
+ .print-grid .panel{break-inside:avoid}
+}

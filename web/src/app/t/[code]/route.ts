@@ -22,12 +22,7 @@ export async function GET(
     "update cafe.sessions set table_id=$2,seating=$3 where digest=$1",
     [key, table?.id, table?.seating],
   );
-  const res = NextResponse.redirect(
-    new URL(
-      table ? "/menu" : "/menu?invalid=1",
-      process.env.APP_ORIGIN || req.url,
-    ),
-  );
+  const res = new NextResponse(null,{status:303,headers:{Location:table?"/menu":"/menu?invalid=1"}});
   res.headers.set("Cache-Control", "no-store");
   res.headers.set("Referrer-Policy", "no-referrer");
   return res;
