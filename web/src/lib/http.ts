@@ -13,7 +13,7 @@ export async function call<T>(
   const result = await r.json();
   if (!r.ok) {
     if (r.status === 401 && location.pathname !== "/login")
-      location.assign("/login");
+      location.replace(new URL("/login", location.origin));
     throw Error(result.error || "Could not complete your request.");
   }
   return result;
