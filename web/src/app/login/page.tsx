@@ -13,10 +13,22 @@ export default async function Page() {
         )
       ).rows
     : undefined;
+  const sample = local
+    ? (
+        await db().query(
+          "select code,label from cafe.tables where enabled order by label='Table 6' desc,label limit 1",
+        )
+      ).rows[0]
+    : undefined;
   return (
     <main className="login">
       <Logo name={(await settings()).name} />
       <Login profiles={profiles} />
+      {sample && (
+        <a href={"/t/" + sample.code} className="chip">
+          Try guest ordering at {sample.label} →
+        </a>
+      )}
     </main>
   );
 }
