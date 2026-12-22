@@ -45,7 +45,7 @@ export async function submit(input: unknown) {
     if (qr) {
       const sess = (
         await c.query(
-          "select table_id,seating from cafe.sessions where digest=$1 and staff is null and expires>now()",
+          "select table_id,seating from cafe.sessions where digest=$1 and staff is null and expires>now() and table_expires>now()",
           [actor],
         )
       ).rows[0];
@@ -86,6 +86,10 @@ export async function submit(input: unknown) {
     const catalog = await loadItems(c, body.lines);
     const lines = body.lines.map((l) => price(catalog.get(l.id)!, l));
     const total = lines.reduce((v, l) => v + l.unit * l.qty, 0);
+    check(
+      Number.isSafeInteger(total) && total <= 2147483647,
+      "Please split this order into smaller tickets.",
+    );
     const status = qr ? "PENDING" : "QUEUED";
     const order = (
       await c.query(

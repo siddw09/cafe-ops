@@ -19,10 +19,13 @@ export async function GET(
   );
   if (!existing.rowCount && table) key = await session(null);
   await db().query(
-    "update cafe.sessions set table_id=$2,seating=$3 where digest=$1",
+    "update cafe.sessions set table_id=$2,seating=$3,table_expires=now()+interval '2 hours' where digest=$1 and staff is null",
     [key, table?.id, table?.seating],
   );
-  const res = new NextResponse(null,{status:303,headers:{Location:table?"/menu":"/menu?invalid=1"}});
+  const res = new NextResponse(null, {
+    status: 303,
+    headers: { Location: table ? "/menu" : "/menu?invalid=1" },
+  });
   res.headers.set("Cache-Control", "no-store");
   res.headers.set("Referrer-Policy", "no-referrer");
   return res;

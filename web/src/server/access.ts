@@ -21,6 +21,8 @@ export async function cookieKey(key = "session") {
   return digest((await cookies()).get(key)?.value ?? "");
 }
 export async function session(staff: string | null) {
+  await db().query("delete from cafe.sessions where expires<now()");
+  await db().query("delete from cafe.limits where expires<now()");
   const token = randomBytes(32).toString("hex"),
     maxAge = staff ? 43200 : 86400;
   await db().query(
@@ -69,7 +71,7 @@ export async function getTable(): Promise<Table | null> {
   return (
     (
       await db().query(
-        "select t.id,label,t.seating,enabled from cafe.tables t join cafe.sessions s on t.id=s.table_id and s.seating=t.seating where s.digest=$1 and s.expires>now() and enabled",
+        "select t.id,label,t.seating,enabled from cafe.tables t join cafe.sessions s on t.id=s.table_id and s.seating=t.seating where s.digest=$1 and s.expires>now() and s.table_expires>now() and enabled",
         [await cookieKey("guest")],
       )
     ).rows[0] ?? null
