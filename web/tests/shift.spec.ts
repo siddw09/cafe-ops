@@ -47,3 +47,95 @@ test("table 6, one-tap confirmation and private live receipt", async ({
   await waiterTicket.getByText("Served at Table 6").click();
   await expect(guest.getByRole("heading", { name: "Served" })).toBeVisible();
 });
+
+test("counter pickup skips confirmation and only one waiter can claim", async ({
+  browser,
+}) => {
+  const waiter = await signIn(browser, "Asha"),
+    second = await signIn(browser, "Dev"),
+    cook = await signIn(browser, "Ravi");
+  await waiter.goto("/service/new");
+  await waiter.getByText("Counter pickup", { exact: true }).click();
+  await waiter.getByRole("button", { name: /Butter Croissant/ }).click();
+  await waiter.getByText(/Add to cart/).click();
+  await waiter.getByRole("button", { name: /View cart/ }).click();
+  const sent = waiter.waitForResponse(
+    (r) => r.url().endsWith("/api/orders") && r.request().method() === "POST",
+  );
+  await waiter.getByText("Send to kitchen").click();
+  const req = await sent,
+    { id, number } = await req.json();
+  const headers = { Origin: "http://127.0.0.1:3110" };
+  const retry = await waiter.request.post("/api/orders", {
+    data: req.request().postDataJSON(),
+    headers,
+  });
+  expect((await retry.json()).id).toBe(id);
+  const path = "/api/staff/orders/" + id + "/actions";
+  const kitchenTicket = cook
+    .getByRole("article")
+    .filter({ hasText: "Counter #" + number });
+  await kitchenTicket.getByText("Start preparing").click();
+  await kitchenTicket.getByText("Mark ready").click();
+  await expect(
+    waiter
+      .getByRole("article")
+      .filter({ hasText: "Counter #" + number })
+      .getByText("Claim ticket"),
+  ).toBeVisible();
+  const contenders = [waiter, second];
+  const claims = await Promise.all(
+    contenders.map((p) =>
+      p.request.post(path, { data: { action: "claim", version: 3 }, headers }),
+    ),
+  );
+  expect(claims.map((c) => c.status()).sort()).toEqual([200, 409]);
+  const winner = claims.findIndex((c) => c.ok());
+  const denied = await contenders[1 - winner].request.post(path, {
+    data: { action: "serve", version: 4 },
+    headers,
+  });
+  expect(denied.status()).toBe(403);
+  await contenders[winner]
+    .getByRole("article")
+    .filter({ hasText: "Counter #" + number })
+    .getByText("Handed over at counter")
+    .click();
+  await expect(kitchenTicket).toHaveCount(0);
+});
+test("owner publishes, previews, sells out and archives an item", async ({
+  browser,
+}) => {
+  const owner = await signIn(browser, "Mira");
+  const title = "Mocha " + Date.now();
+  await owner.goto("/admin/menu");
+  await owner.getByText("New item", { exact: true }).click();
+  await owner.getByLabel("Item name").fill(title);
+  await owner.getByLabel("Price (₹)").fill("210");
+  await owner.getByLabel("Featured").check();
+  await owner.getByLabel("Visibility").selectOption("published");
+  await owner.getByText("Preview", { exact: true }).click();
+  await expect(owner.getByRole("dialog").getByText(title)).toBeVisible();
+  await owner.getByText("Continue editing").click();
+  await owner.getByText("Save and publish").click();
+  const row = owner.locator(".line").filter({ hasText: title });
+  await expect(row).toBeVisible();
+  const customer = await browser.newPage();
+  await customer.goto("/");
+  await expect(customer.getByText(title)).toBeVisible();
+  await row.getByText("Mark sold out").click();
+  await expect(row.getByText("Restock")).toBeVisible();
+  await customer.goto("/menu");
+  await expect(
+    customer.getByRole("button", { name: new RegExp(title) }),
+  ).toContainText("Sold out");
+  await row.getByText("Edit").click();
+  await owner.getByLabel("Visibility").selectOption("archived");
+  owner.once("dialog", (d) => d.accept());
+  await owner.getByText("Save item").click();
+  await expect(row).toContainText("archived");
+  await customer.reload();
+  await expect(customer.getByText(title)).toHaveCount(0);
+  for (const section of ["staff", "site", "orders"])
+    expect((await owner.goto("/admin/" + section))?.status()).toBe(200);
+});
