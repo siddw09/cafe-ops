@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
   devIndicators: false,
+  distDir: process.env.CAFE_TEST ? ".next-shift" : ".next",
   poweredByHeader: false,
   serverExternalPackages: ["pg", "sharp"],
   async headers() {

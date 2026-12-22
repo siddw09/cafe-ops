@@ -7,7 +7,12 @@ import { db } from "../src/server/db";
 import { setup } from "./setup";
 
 async function run() {
-  if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+  if (process.env.CAFE_TEST) {
+    delete process.env.DATABASE_URL;
+    delete process.env.APP_ORIGIN;
+  }
+  if (!process.env.CAFE_TEST && existsSync(".env.local"))
+    process.loadEnvFile(".env.local");
   if (process.argv[2] === "migrate") {
     await setup(false);
     await db().end();
@@ -39,6 +44,13 @@ async function run() {
     process.env.CAFE_LOCAL = "1";
     try {
       await setup(true);
+      if (process.env.CAFE_TEST)
+        await db().query("update cafe.settings set data=data||$1::jsonb", [
+          JSON.stringify({
+            ordering: true,
+            hours: Array(7).fill("00:00-23:59"),
+          }),
+        ]);
     } catch (e) {
       await pg.stop();
       throw e;
