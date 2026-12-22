@@ -139,3 +139,64 @@ test("owner publishes, previews, sells out and archives an item", async ({
   for (const section of ["staff", "site", "orders"])
     expect((await owner.goto("/admin/" + section))?.status()).toBe(200);
 });
+
+test("a sold-out pending order cannot be confirmed and table turnover blocks stale requests", async ({
+  browser,
+}) => {
+  const waiter = await signIn(browser, "Asha");
+  const cook = await signIn(browser, "Ravi");
+  const guest = await browser.newPage();
+  await guest.goto("/login");
+  await guest.getByText(/Try guest ordering/).click();
+  await guest.getByRole("button", { name: /Cold Brew/ }).click();
+  await guest.getByText(/Add to cart/).click();
+  await guest.getByRole("button", { name: /View cart/ }).click();
+  const submission = guest.waitForResponse(
+    (r) => r.url().endsWith("/api/orders") && r.request().method() === "POST",
+  );
+  await guest.getByText("Request order").click();
+  const response = await submission;
+  const { id } = await response.json();
+  const payload = response.request().postDataJSON();
+  const headers = { Origin: "http://127.0.0.1:3110" };
+  const change = (action: string) =>
+    waiter.request.post("/api/staff/orders/" + id + "/actions", {
+      data: { action, version: 1 },
+      headers,
+    });
+  const item = payload.lines[0];
+  const availability = (sold: boolean) =>
+    cook.request.post("/api/staff/availability", {
+      data: { id: item.id, sold, revision: item.revision + (sold ? 0 : 1) },
+      headers,
+    });
+  expect((await availability(true)).ok()).toBeTruthy();
+  try {
+    expect((await change("confirm")).status()).toBe(409);
+    expect((await guest.request.get("/api/staff/orders")).status()).toBe(401);
+    expect(
+      (
+        await waiter.request.post("/api/admin/settings", {
+          data: { ordering: false },
+          headers,
+        })
+      ).status(),
+    ).toBe(403);
+  } finally {
+    await availability(false);
+  }
+  const cleared = await waiter.request.post(
+    "/api/staff/tables/" + payload.table + "/clear",
+    { data: { seating: payload.seating }, headers },
+  );
+  expect(cleared.status()).toBe(200);
+  expect((await change("confirm")).status()).toBe(409);
+  const receipt = await guest.request.get("/api/orders/" + id);
+  expect((await receipt.json()).status).toBe("DECLINED");
+  const repeat = await guest.request.post("/api/orders", {
+    data: { ...payload, key: crypto.randomUUID() },
+    headers,
+  });
+  expect(repeat.status()).toBe(409);
+  expect((await repeat.json()).error).toContain("table changed");
+});
