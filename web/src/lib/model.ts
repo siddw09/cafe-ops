@@ -103,3 +103,7 @@ export function check(
 ): asserts condition {
   if (!condition) throw new Problem(message, status);
 }
+
+export const maps = (site: { address: string }) =>
+  "https://www.google.com/maps/search/?api=1&query=" +
+  encodeURIComponent(site.address);
