@@ -6,8 +6,11 @@ export function db() {
     throw Error("Configure DATABASE_URL or use npm run dev");
   return (scope.cafePool ??= new Pool({
     connectionString: process.env.DATABASE_URL,
-    max: 6,
+    // Vercel functions are short-lived. Keep one client per warm instance and
+    // use Supabase's transaction pooler in production.
+    max: Number(process.env.PG_POOL_MAX || 1),
     connectionTimeoutMillis: 6000,
+    ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : undefined,
   }));
 }
 export const digest = (s: string) =>
