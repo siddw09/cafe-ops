@@ -69,7 +69,7 @@ export const days = [
 ];
 export const rupees = (p: number) =>
   "₹" + (p / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
-export function today(site: Site, now = new Date()) {
+export function today(site: Pick<Site,"hours"|"exceptions">, now = new Date()) {
   const date = new Date(now.getTime() + 330 * 60000);
   const iso = date.toISOString(),
     key = iso.slice(0, 10),
